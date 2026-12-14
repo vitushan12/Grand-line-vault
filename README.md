@@ -52,3 +52,7 @@ One locally saved deck; add cards via library, adjust copy counts, export a plai
 5. Add rule-aware deck builder and a separately designed deterministic gameplay engine, matchmaking and tests if desired.
 
 References: https://www.reddit.com/r/OnePieceTCG/s/iEU8ZEoUxz · https://oplaytcg.com/play · https://www.optcgapi.com/documentation
+
+## v0.2 cloud preview — setup pending
+
+See [cloud setup](docs/cloud-setup.md). Local guest storage is unchanged. Cloud accounts are only enabled after a Supabase project is provisioned, schema applied, email redirects configured and public configuration filled. Cloud binder edits are saved directly to the account; local migration is explicit, not automatic or two-way synchronization. User-submitted market prices and artwork are not promoted to the community catalogue. Admin access is checked by PostgreSQL, not by browser settings. Do not invite users before two-account privacy tests, moderation tests, a published privacy notice, and account deletion/support procedures are in place.

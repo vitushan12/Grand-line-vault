@@ -47,9 +47,11 @@ alter table public.glv_binder enable row level security;
 alter table public.glv_contributions enable row level security;
 alter table public.glv_community_cards enable row level security;
 revoke all on public.glv_profiles,public.glv_admins,public.glv_binder,public.glv_contributions,public.glv_community_cards from public, anon, authenticated;
-grant select,insert,update on public.glv_profiles to authenticated;
+grant select,insert on public.glv_profiles to authenticated;
+grant update(display_name,share_collection) on public.glv_profiles to authenticated;
 grant select,insert,update,delete on public.glv_binder to authenticated;
-grant select,insert(user_id,card,note) on public.glv_contributions to authenticated;
+grant select on public.glv_contributions to authenticated;
+grant insert(user_id,card,note) on public.glv_contributions to authenticated;
 grant select on public.glv_community_cards to authenticated;
 create function public.glv_is_admin() returns boolean language sql stable security definer set search_path='' as $$
   select exists(select 1 from public.glv_admins where user_id=(select auth.uid()));
