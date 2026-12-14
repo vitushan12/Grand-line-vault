@@ -1,0 +1,12 @@
+export const codeOf = text => String(text??'').toUpperCase().match(/(?:OP|ST|EB|PRB|P)\s*\d{0,2}\s*[-–—_ ]\s*\d{3}\b/g)?.map(x=>x.replace(/[\s–—_]+/g,m=>/[–—_]/.test(m)?'-':'').replace(/^(OP|ST|EB|PRB)(\d{1,2})(\d{3})$/,'$1$2-$3').replace(/^P(\d{3})$/,'P-$1'))??[];
+export function normalize(raw,source='OPTCG API'){
+ const text=x=>String(x??'').trim(); const code=codeOf(raw.code??raw.card_set_id??raw.card_image_id??'')[0];
+ const isDon=/^don/i.test(text(raw.card_type??raw.type??raw.card_name)); if(!code&&!isDon)return null;
+ const name=text(raw.name??raw.card_name??'DON!!'); const image=text(raw.image??raw.card_image??raw.image_url); const variant=text(raw.variant??raw.card_image_id??raw.card_name??'Unspecified printing'); const lang=text(raw.language??'EN');
+ const product=text(raw.product_id??raw.tcgplayer_id??raw.tcgplayer_product_id??''); const identity=product||[text(raw.set_id??raw.set),variant,image,name].join('|');
+ const id=(raw.code&&raw.id?text(raw.id):'')||`${lang}:${code||'DON'}:${identity}`;
+ const priceRaw=raw.price??raw.market_price; const price=priceRaw==null||priceRaw===''||!Number.isFinite(Number(priceRaw))||Number(priceRaw)<0?null:Number(priceRaw);
+ return {id,code:code||'DON!!',name,image:/^https?:\/\//i.test(image)?image:'',variant,language:lang,set:text(raw.set??raw.set_id??raw.set_name),setName:text(raw.setName??raw.set_name),color:text(raw.color??raw.card_color),type:text(raw.type??raw.card_type),rarity:text(raw.rarity),cost:text(raw.cost??raw.card_cost),power:text(raw.power??raw.card_power),counter:text(raw.counter??raw.counter_amount),life:text(raw.life),attribute:text(raw.attribute),traits:text(raw.traits??raw.sub_types),effect:text(raw.effect??raw.card_text),price,priceAt:text(raw.priceAt??raw.date_scraped??''),source:text(raw.source??source)};
+}
+export function valuation(rows,cards,fx=0){const byId=new Map(cards.map(c=>[c.id,c]));let known=0,total=0,usd=0,cost=0,costed=0,pairedValue=0,pairedCost=0,paired=0;for(const r of rows){const n=r.qty;total+=n;const p=byId.has(r.printingId)?byId.get(r.printingId).price:(r.card?.price??null);if(p!==null){known+=n;usd+=n*p;}if(r.paid!==null){cost+=r.paid*n;costed+=n;if(p!==null&&fx>0){paired+=n;pairedValue+=p*n*fx;pairedCost+=r.paid*n;}}}return {known,total,usd,cad:fx>0?usd*fx:null,cost,costed,paired,profit:paired?pairedValue-pairedCost:null};}
+export const matches=(c,q)=>[c.name,c.code,c.effect,c.traits,c.variant,c.set,c.setName].join(' ').toLowerCase().includes(q.toLowerCase());

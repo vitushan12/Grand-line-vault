@@ -1,0 +1,6 @@
+const definitions={catalogue:['printings','meta'],recognition:['references','scans'],binder:['entries','prices','decks','settings']};
+const handles={};
+export async function openDB(name){if(handles[name])return handles[name];handles[name]=new Promise((resolve,reject)=>{const req=indexedDB.open('grand-line-vault-'+name,1);req.onupgradeneeded=()=>{for(const store of definitions[name])if(!req.result.objectStoreNames.contains(store))req.result.createObjectStore(store,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});return handles[name];}
+export async function all(db,store){const d=await openDB(db);return new Promise((resolve,reject)=>{const r=d.transaction(store).objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+export async function put(db,store,rows){const d=await openDB(db);return new Promise((resolve,reject)=>{const t=d.transaction(store,'readwrite');for(const row of rows)t.objectStore(store).put(row);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
+export async function del(db,store,id){const d=await openDB(db);return new Promise((resolve,reject)=>{const t=d.transaction(store,'readwrite');t.objectStore(store).delete(id);t.oncomplete=resolve;t.onerror=()=>reject(t.error);});}

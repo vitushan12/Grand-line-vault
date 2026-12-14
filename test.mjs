@@ -1,0 +1,4 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {codeOf,normalize,valuation,matches} from './core.mjs';
+test('OCR code parsing',()=>{assert.deepEqual(codeOf('Luffy OP14-118 / ST01 – 001 / P-001'),['OP14-118','ST01-001','P-001']);});
+test('printing variants are distinct and missing prices are null',()=>{const a=normalize({card_set_id:'OP01-001',card_name:'Example',card_image_id:'OP01-001',market_price:0});const b=normalize({card_set_id:'OP01-001',card_name:'Example',card_image_id:'OP01-001_p1'});assert.notEqual(a.id,b.id);assert.equal(a.price,0);assert.equal(b.price,null);assert.equal(matches(a,'op01'),true);});
+test('valuation does not count unknown prices as zero or compare incomplete costs',()=>{const c={id:'x',price:10};const v=valuation([{printingId:'x',qty:2,paid:5},{printingId:'y',qty:1,paid:7}], [c],1.4);assert.equal(v.total,3);assert.equal(v.known,2);assert.equal(v.cad,28);assert.equal(v.profit,18);});
